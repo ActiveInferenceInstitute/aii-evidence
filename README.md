@@ -39,6 +39,13 @@ uv run --frozen aii-evidence index examples/homeward.json --history examples/res
 
 The same three records move from review to suspension and then return to unflagged. The final index preserves every event. An unflagged claim still requires scientific review and any necessary proofs. This program has no authority to certify research or release software.
 
+## Trace a free energy correction
+
+[Compare three energy functionals](docs/energy.md) across a gridworld,
+a Gaussian perception model, a discrete observation instrument and a
+manuscript. Change one premise and see why an independent teaching example
+can remain valid. The replay uses only local Git objects.
+
 ## Reuse the index
 
 - [Record format and decisions](docs/records.md) covers missing premises, version changes and independent review.
