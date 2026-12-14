@@ -48,6 +48,11 @@ a Gaussian perception model, a discrete observation instrument and a
 manuscript. Change one premise and see why an independent teaching example
 can remain valid. The replay uses only local Git objects.
 
+[Combine independently maintained claim files](docs/composition.md) to
+trace exactly which part of generalized free energy reduces to expected
+free energy. The example joins ontology terms, Lean statements and software
+from five repositories and shows how to audit the combined document.
+
 ## Check a decision near a tie
 
 [Replay 772 comparisons](docs/parity.md) between the FEP Formal threshold

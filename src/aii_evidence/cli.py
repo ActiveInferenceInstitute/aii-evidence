@@ -5,6 +5,7 @@ import json
 import sys
 from pathlib import Path
 
+from .compose import compose
 from .graph import build, diff, read, require
 from .sources import audit
 
@@ -18,6 +19,11 @@ def review_events(path):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(required=True, dest="command")
+    join = subs.add_parser("compose", help="combine two or more named claim documents")
+    join.add_argument("--part", nargs=2, action="append", required=True, metavar=("NAME", "FILE"))
+    join.add_argument(
+        "--report", action="store_true", help="include provenance and missing premises"
+    )
     idx = subs.add_parser("index", help="rebuild a versioned dependency index")
     idx.add_argument("input", type=Path)
     idx.add_argument("--history", type=Path)
@@ -48,6 +54,11 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
     try:
+        if args.command == "compose":
+            receipt = compose((label, read(Path(path))) for label, path in args.part)
+            result = receipt if args.report else receipt["document"]
+            print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
+            return int(bool(receipt["missing"]))
         doc = read(args.input)
         if args.command == "diff":
             result = diff(doc, read(args.candidate))
