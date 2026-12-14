@@ -108,10 +108,23 @@ def build(doc, events=None, changed=()):
         require(not set(deps).intersection(cites), "ambiguous relation")
         records[key] = {**item, "requires": deps, "cites": cites}
     records = dict(sorted(records.items()))
-    order = TopologicalSorter({k: v["requires"] for k, v in records.items()}).static_order()
     events = [] if events is None else events
     cases = history(events, records)
     changes = set(changed)
+    impacts = _impact(records, cases, changes)
+    output = {
+        "schema": "aii-evidence/index-v1",
+        "claims": records,
+        "history": events,
+        "changed": sorted(changes),
+        "impact": impacts,
+    }
+    return {**output, "index_sha256": digest(output)}
+
+
+def _impact(records, cases, changes):
+    """Propagate causes only along required premises in one normalized graph."""
+    order = TopologicalSorter({k: v["requires"] for k, v in records.items()}).static_order()
     require(changes <= records.keys(), "unknown changed claim")
     impacts: dict[str, dict] = {}
     for key in order:
@@ -133,22 +146,19 @@ def build(doc, events=None, changed=()):
             (name for name in ("suspended", "missing", "review") if reasons[name]), "unflagged"
         )
         impacts[key] = {"status": status, **{a: sorted(b) for a, b in reasons.items()}}
-    output = {
-        "schema": "aii-evidence/index-v1",
-        "claims": records,
-        "history": events,
-        "changed": sorted(changes),
-        "impact": impacts,
-    }
-    return {**output, "index_sha256": digest(output)}
+    return impacts
 
 
 def diff(previous, current):
     """Identify downstream effects in both graphs, including lost dependencies."""
-    old, new = build(previous)["claims"], build(current)["claims"]
+    return compare_claims(build(previous)["claims"], build(current)["claims"])
+
+
+def compare_claims(old, new):
+    """Compare normalized claim maps without mixing in active review cases."""
     changed = {key for key in old.keys() | new.keys() if old.get(key) != new.get(key)}
     results = {}
-    for name, doc, rows in [("before", previous, old), ("after", current, new)]:
-        impacts = build(doc, changed=changed & rows.keys())["impact"]
+    for name, rows in [("before", old), ("after", new)]:
+        impacts = _impact(rows, {}, changed & rows.keys())
         results[name] = sorted(k for k, v in impacts.items() if v["review"])
     return {"edited": sorted(changed), **results}

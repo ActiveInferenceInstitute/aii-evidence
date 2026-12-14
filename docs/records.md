@@ -52,8 +52,24 @@ The output includes a source observation for each claim and a separate dependenc
 
 | Exit | Meaning |
 | --- | --- |
-| 0 | All source observations match and all claims are unflagged under the supplied records. |
-| 1 | The report is valid and incomplete. Inspect both source status and the dependency index. |
+| 0 | Every observation matches, every claim is unflagged and any supplied baseline agrees. |
+| 1 | The report is valid and incomplete. Inspect source status, the dependency index and any edition comparison. |
 | 2 | The document, review history, binding or file is invalid. There is no audit report. |
 
 A reported digest is an assertion by the caller. Copying a digest from the claim provides no independent evidence. A passing audit cannot certify a proof, reviewer identity, source authority or release. Without an earlier trusted history the tool cannot detect removal of earlier decisions. With one, it rejects changes to previously recorded events, including a rewritten explanation. For revised claims preserve the earlier edition and record the relationship separately.
+
+## Compare editions
+
+Choose a retained claim document separately from the candidate. Use `audit candidate.json --baseline previous.json` with the same input observations as a source audit, or pass a decoded document as `baseline=` to `aii_evidence.sources.audit`. See the [pinned replay](replay.md#compare-the-producer-observation). Both documents must satisfy the claim schema. A malformed baseline, including JSON null, exits 2.
+
+Without a baseline, `aii-evidence/source-audit-v1` checks sources and review history. With a baseline, `aii-evidence/edition-audit-v1` also includes a `comparison` covered by the audit digest.
+
+| Field | Interpretation |
+| --- | --- |
+| `baseline_index_sha256` | Hash returned by indexing the previous document without history or change flags |
+| `edited` | Added, removed or altered claim IDs, including changes in statement, source and relations |
+| `before`, `after` | Edited IDs still present on each side and their transitive dependents through `requires` |
+
+Record order and relation order have no effect. A citation edit changes the record containing it. Editing the cited claim alone leaves that record unaffected. The comparison isolates edits from source observations and challenges. The candidate index combines all three. A removed leaf still makes the audit incomplete, even when the candidate has no flagged records.
+
+An edit requests review and cannot establish a contradiction. Retain both editions and the comparison. Choose a new baseline only after independent review. Use `--prior-history` separately to require continuity of decisions. A challenge bound to an earlier version cannot be silently applied to a rewritten claim.

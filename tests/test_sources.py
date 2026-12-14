@@ -178,3 +178,82 @@ def test_output_is_invariant_to_binding_order_and_local_names(capsys, tmp_path):
     )
     assert revised["sources"][TARGET]["status"] == "matched"
     assert revised["index"]["impact"][TARGET]["review"] == [first["id"]]
+
+
+def test_edition_change_with_exact_input(tmp_path, capsys):
+    candidate = read(DOC)
+    row = next(r for r in candidate["claims"] if r["id"] == TARGET)
+    row["statement"] = row["statement"].replace("19/128", "57/128")
+    data = tmp_path / "candidate.json"
+    data.write_text(json.dumps(candidate))
+    binding = ("--digest", TARGET, SHA)
+    source_only = run(capsys, *binding, doc=data)
+    assert source_only["schema"] == "aii-evidence/source-audit-v1"
+    assert "comparison" not in source_only and source_only["complete"]
+
+    result = run(capsys, *binding, "--baseline", DOC, doc=data, code=1)
+    assert result["schema"] == "aii-evidence/edition-audit-v1"
+    assert not result["complete"]
+    assert result["sources"] == source_only["sources"]
+    affected = ["comparison/surprisal@1", "edition/figure@1", TARGET]
+    assert result["comparison"]["edited"] == [TARGET]
+    assert result["comparison"]["before"] == result["comparison"]["after"] == affected
+    assert result["index"]["changed"] == [TARGET]
+    impact = result["index"]["impact"]
+    assert sorted(k for k, r in impact.items() if r["review"]) == affected
+    assert impact["guide/definition@1"]["status"] == "unflagged"
+
+
+def test_removed_leaf_and_its_reintroduction(tmp_path, capsys):
+    subset = read(DOC)
+    leaf = subset["claims"].pop()["id"]
+    data = tmp_path / "shorter.json"
+    data.write_text(json.dumps(subset))
+    binding = ("--digest", TARGET, SHA)
+    removed = run(capsys, "--baseline", DOC, *binding, doc=data, code=1)
+    assert not removed["complete"]
+    assert not removed["index"]["changed"]
+    assert removed["comparison"]["before"] == [leaf]
+    assert removed["comparison"]["after"] == []
+    added = run(capsys, "--baseline", data, *binding, code=1)
+    assert added["comparison"]["before"] == []
+    assert added["index"]["changed"] == [leaf]
+
+
+def test_normalized_baseline_and_unchanged_candidate(tmp_path, capsys):
+    baseline = read(DOC)
+    baseline["claims"].reverse()
+    for row in baseline["claims"]:
+        row["requires"].reverse()
+    data = tmp_path / "equivalent.json"
+    data.write_text(json.dumps(baseline))
+    args = ("--digest", TARGET, SHA, "--baseline")
+    report = run(capsys, *args, DOC)
+    assert report["complete"]
+    assert report == run(capsys, *args, data, doc=data)
+    assert report["comparison"]["baseline_index_sha256"] == report["index"]["index_sha256"]
+
+
+@pytest.mark.parametrize("raw", ["null", "{}", '{"claims":[],"claims":[]}'])
+def test_reject_invalid_explicit_baseline(raw, tmp_path, capsys):
+    data = tmp_path / "bad.json"
+    data.write_text(raw)
+    assert run(capsys, "--baseline", data, "--digest", TARGET, SHA, code=2)
+
+
+def test_changed_edges_and_unchecked_sources_combine_with_history(tmp_path, capsys):
+    data = tmp_path / "revision.json"
+    revised = read(DOC)
+    figure = next(r for r in revised["claims"] if r["id"] == "edition/figure@1")
+    figure["requires"].remove("comparison/surprisal@1")
+    data.write_text(json.dumps(revised))
+    prior = tmp_path / "confirmed.json"
+    prior.write_text(json.dumps(read(EXAMPLES / "restore.json")[:2]))
+    args = ("--baseline", DOC, "--prior-history", prior)
+    assert "prior events" in run(capsys, *args, code=2, doc=data)
+    result = run(capsys, *args, "--history", prior, doc=data, code=1)
+    assert result["comparison"]["edited"] == [figure["id"]]
+    assert len(result["index"]["changed"]) == 9
+    impact = result["index"]["impact"]
+    assert impact["comparison/surprisal@1"]["status"] == "suspended"
+    assert impact[figure["id"]]["status"] == "review"

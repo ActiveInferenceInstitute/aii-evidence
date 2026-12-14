@@ -33,3 +33,12 @@ uv run --frozen aii-evidence audit "$out/claims.json" --digest weak/evidence@1 "
 ```
 
 Both commands should return zero. Retain the producer report with the audit. With the confirm history alone the audit exits 1 and three claims carry a suspension. Supplying that same history as the required prefix of the earlier one-event report exits 2. The examples simulate a challenge for training.
+
+Compare the regenerated claims to the retained edition with the same observation.
+
+```sh
+uv run --frozen aii-evidence audit "$out/claims.json" --baseline examples/homeward.json \
+  --digest weak/evidence@1 "$observed" > "$out/edition.json"
+```
+
+An exact replay yields empty `edited`, `before` and `after` lists. In a disposable copy, change only the weak sensor statement from 19/128 to 57/128. The source still matches. The edition check exits 1 and lists three affected claims, including the surprisal comparison and its figure. The location comparison is independent of this edit.
