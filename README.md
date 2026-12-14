@@ -48,6 +48,12 @@ a Gaussian perception model, a discrete observation instrument and a
 manuscript. Change one premise and see why an independent teaching example
 can remain valid. The replay uses only local Git objects.
 
+## Check a decision near a tie
+
+[Replay 772 comparisons](docs/parity.md) between the FEP Formal threshold
+table and GNN's exact sign operator. Change a mathematical assumption,
+the table or the implementation and compare the claims marked for review.
+
 ## Reuse the index
 
 - [Record format and decisions](docs/records.md) covers missing premises, version changes and independent review.

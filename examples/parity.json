@@ -1,0 +1,86 @@
+{
+  "claims": [
+    {
+      "cites": [],
+      "id": "parity/law@1",
+      "requires": [],
+      "sha256": "ef00bc7d0b880f893ee339eb4fefd68e9c22837638aeb554d6b3eb222b3eeb0a",
+      "source": "https://github.com/ActiveInferenceInstitute/fep_formal/blob/1e4514ee4c3319269f52f9764df3c23f25732f97/specs/mathematical-foundations/variable-noise/VariableChannel.lean",
+      "statement": "For fair independent bits and independent flip noise, the separate costs minus the pair cost equal the binary signal plus one quarter of the log product of four preference ratios."
+    },
+    {
+      "cites": [],
+      "id": "parity/ties@1",
+      "requires": [
+        "parity/law@1"
+      ],
+      "sha256": "b9d721a0c2f23461688220132f7945bc9552ee413e1253b542bb42b0596529cf",
+      "source": "https://github.com/ActiveInferenceInstitute/fep_formal/blob/1e4514ee4c3319269f52f9764df3c23f25732f97/specs/mathematical-foundations/variable-noise/NoiseRange.lean",
+      "statement": "The minimum gap has a unique first tie in each family. Fixing the two margins raises the threshold except at the fair flip."
+    },
+    {
+      "cites": [
+        "parity/ties@1"
+      ],
+      "id": "table/thresholds@1",
+      "requires": [],
+      "sha256": "55323d9dac1c55cd29efd3d4e0082a6ecfdd9a07c36d90a9e1c8a85fbb43b05d",
+      "source": "https://github.com/ActiveInferenceInstitute/fep_formal/blob/1e4514ee4c3319269f52f9764df3c23f25732f97/specs/mathematical-foundations/variable-noise/thresholds.csv",
+      "statement": "The table supplies one lower and upper bound per family for each of 129 rational flip probabilities."
+    },
+    {
+      "cites": [],
+      "id": "gnn/efe@1",
+      "requires": [],
+      "sha256": "4eda8fffca43f3edd1bb3979f9ecb7afc48546f1139b2a3222eb266e3f44d1ee",
+      "source": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/9349e50317ad8dfeb3e199d42a58fcfd5474efb9/src/gnn/analysis/finite_energy.py",
+      "statement": "The finite one-step expected cost adds predictive outcome KL to conditional observation entropy."
+    },
+    {
+      "cites": [],
+      "id": "gnn/exact@1",
+      "requires": [],
+      "sha256": "c86691747fc37c3bd8fc2e248e268a0093b141d66a4c75ea8e8d9b76dcb655cb",
+      "source": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/9349e50317ad8dfeb3e199d42a58fcfd5474efb9/src/gnn/analysis/log_contrast.py",
+      "statement": "The bounded sign operator compares rationally weighted logarithms by integer products. A resource refusal supplies no ranking."
+    },
+    {
+      "cites": [
+        "gnn/efe@1",
+        "gnn/exact@1"
+      ],
+      "id": "paper/contrast@1",
+      "requires": [
+        "parity/law@1"
+      ],
+      "sha256": "152892fae69f7be64628758927d258a16fbd440409e246d658ab5b65b808058f",
+      "source": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/9349e50317ad8dfeb3e199d42a58fcfd5474efb9/docs/manuscript/04_artifacts_and_evidence.md",
+      "statement": "The noisy parity example relates the cost contrast to the joint preference product and derives the integer comparison."
+    },
+    {
+      "cites": [],
+      "id": "grid/endpoints@1",
+      "requires": [
+        "parity/ties@1",
+        "table/thresholds@1"
+      ],
+      "sha256": "004ea32407c29dda1b25ef9c970c859029b3e44b9591b71179b0db06169f8791",
+      "source": "examples/replay_parity.py",
+      "statement": "Vertex enumeration and a rational power calculation reproduce both threshold brackets and one common separating ratio at every sampled nonfair flip."
+    },
+    {
+      "cites": [
+        "paper/contrast@1"
+      ],
+      "id": "grid/paired@1",
+      "requires": [
+        "grid/endpoints@1",
+        "gnn/exact@1"
+      ],
+      "sha256": "5824822bf907d964ee942afdcf4afee9f4fe31817e72f8990824f9b802379a01",
+      "source": "examples/parity-result.json",
+      "statement": "The two procedures agree on 516 endpoint checks and 256 witness checks. All four zero endpoints occur at the fair flip."
+    }
+  ],
+  "schema": "aii-evidence/v1"
+}
