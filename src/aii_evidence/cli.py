@@ -5,7 +5,14 @@ import json
 import sys
 from pathlib import Path
 
-from .graph import build, diff, read
+from .graph import build, diff, read, require
+from .sources import audit
+
+
+def review_events(path):
+    value = read(path)
+    require(isinstance(value, list), "expected a review history array")
+    return value
 
 
 def main(argv=None):
@@ -18,15 +25,43 @@ def main(argv=None):
     delta = subs.add_parser("diff", help="trace edits through both dependency graphs")
     delta.add_argument("input", type=Path)
     delta.add_argument("candidate", type=Path)
+    check = subs.add_parser("audit", help="compare observed inputs and review affected claims")
+    check.add_argument("input", type=Path)
+    check.add_argument("--history", type=Path)
+    check.add_argument("--prior-history", type=Path, help="require this exact event prefix")
+    check.add_argument(
+        "--file",
+        action="append",
+        nargs=2,
+        metavar=("CLAIM", "PATH"),
+        default=[],
+        help="compute SHA-256 over the exact bytes of a local file",
+    )
+    check.add_argument(
+        "--digest",
+        action="append",
+        nargs=2,
+        metavar=("CLAIM", "SHA256"),
+        default=[],
+        help="use an independently supplied producer digest",
+    )
     args = parser.parse_args(argv)
     try:
         doc = read(args.input)
         if args.command == "diff":
             result = diff(doc, read(args.candidate))
+        elif args.command == "audit":
+            result = audit(
+                doc,
+                files=args.file,
+                reported=args.digest,
+                events=review_events(args.history) if args.history else [],
+                prior=review_events(args.prior_history) if args.prior_history else None,
+            )
         else:
-            result = build(doc, read(args.history) if args.history else [], args.changed)
+            result = build(doc, review_events(args.history) if args.history else [], args.changed)
         print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
-        return 0
+        return 1 if args.command == "audit" and not result["complete"] else 0
     except (ValueError, OSError, TypeError) as exc:
         print(f"aii-evidence: {exc}", file=sys.stderr)
         return 2
