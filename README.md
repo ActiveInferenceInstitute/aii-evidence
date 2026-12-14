@@ -46,3 +46,7 @@ The same three records move from review to suspension and then return to unflagg
 - [Contributor checks](AGENTS.md) describe the local and installed tests.
 
 Only submit material cleared for public distribution. Keep restricted evidence under the control of its owner. The software is available under the [Apache License 2.0](LICENSE). Linked sources retain their own licenses.
+
+## Active Inference Skills
+
+See the [repository skill bundle](skills/README.md) for portable procedures, pinned sources, and installation instructions.
