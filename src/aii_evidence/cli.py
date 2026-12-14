@@ -28,6 +28,7 @@ def main(argv=None):
     check = subs.add_parser("audit", help="compare observed inputs and review affected claims")
     check.add_argument("input", type=Path)
     check.add_argument("--history", type=Path)
+    check.add_argument("--baseline", type=Path, help="compare with an earlier claim document")
     check.add_argument("--prior-history", type=Path, help="require this exact event prefix")
     check.add_argument(
         "--file",
@@ -57,6 +58,7 @@ def main(argv=None):
                 reported=args.digest,
                 events=review_events(args.history) if args.history else [],
                 prior=review_events(args.prior_history) if args.prior_history else None,
+                **({"baseline": read(args.baseline)} if args.baseline else {}),
             )
         else:
             result = build(doc, review_events(args.history) if args.history else [], args.changed)

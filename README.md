@@ -27,6 +27,8 @@ The location comparison has a separate derivation. A reading guide cites the sur
 
 A challenge to one result and a change to a shared source can affect different sets of claims. The [Homeward replay](docs/replay.md#compare-the-producer-observation) compares a fresh producer digest with all nine records. For raw files, pass an explicit path with `--file`. The [audit guide](docs/records.md#check-the-inputs-behind-an-index) explains how to combine both checks and preserve prior review decisions. Missing observations stay visible.
 
+For an edition review, add [`--baseline previous.json`](docs/records.md#compare-editions) to `audit`. It catches a changed probability or a deleted claim even if every input matches. The [worked example](docs/replay.md#compare-the-producer-observation) uses a freshly regenerated candidate.
+
 ## Exercise public review offline
 
 The sample histories are **simulations**. They make no allegations about the underlying research. Each file holds the full history up to that step.
