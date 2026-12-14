@@ -4,7 +4,9 @@ import hashlib
 import re
 from pathlib import Path
 
-from .graph import build, digest, require
+from .graph import build, compare_claims, digest, require
+
+_NO_BASELINE = object()
 
 
 def file_digest(path: Path) -> str:
@@ -14,8 +16,8 @@ def file_digest(path: Path) -> str:
         return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
-def audit(doc, *, files=(), reported=(), events=None, prior=None):
-    """Review every shared source when one of its observations differs or is absent."""
+def audit(doc, *, files=(), reported=(), events=None, prior=None, baseline=_NO_BASELINE):
+    """Review source observations and optional edits from a trusted earlier claim set."""
     events = [] if events is None else events
     if prior is not None:
         require(
@@ -45,6 +47,14 @@ def audit(doc, *, files=(), reported=(), events=None, prior=None):
         checks[key] = {"kind": method, "observed_sha256": actual, "status": status}
         if status != "matched":
             pending.append(key)
+    comparison = None
+    if baseline is not _NO_BASELINE:
+        previous = build(baseline)
+        comparison = {
+            "baseline_index_sha256": previous["index_sha256"],
+            **compare_claims(previous["claims"], claims),
+        }
+        pending.extend(key for key in comparison["edited"] if key in claims)
     index = build(doc, events, pending)
     result = {
         "schema": "aii-evidence/source-audit-v1",
@@ -53,4 +63,9 @@ def audit(doc, *, files=(), reported=(), events=None, prior=None):
         "index": index,
         "complete": all(row["status"] == "unflagged" for row in index["impact"].values()),
     }
+    if comparison is not None:
+        result["schema"] = "aii-evidence/edition-audit-v1"
+        result["comparison"] = comparison
+        # Removed claims have no candidate node on which to record a review.
+        result["complete"] = result["complete"] and not comparison["edited"]
     return {**result, "audit_sha256": digest(result)}
