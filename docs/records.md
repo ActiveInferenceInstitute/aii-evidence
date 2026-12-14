@@ -13,6 +13,10 @@ The [sample records](../examples/homeward.json) show the complete input format. 
 
 The index reads data without calling a network service or running a supplied command. Validate source digests with the producer. The index checks their shape and builds a new digest of its own contents. It cannot authenticate a writer or a file from its name.
 
+The [energy example](energy.md) shows why the same implementation file
+can support several claims. A source mismatch affects every claim sharing
+the binding. A scientific challenge can address one named claim instead.
+
 ## Compare two editions
 
 Run `aii-evidence diff original.json candidate.json`. The command compares the normalized records and traces the consequences in **both** graphs. Removing a record can matter to readers of the previous edition. Give revised statements new versions, keep prior records and publish any correspondence as a separate reviewed claim.
