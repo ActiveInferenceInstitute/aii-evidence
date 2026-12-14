@@ -23,6 +23,10 @@ In `impact`, three records need review. The other six have no flag under the rec
 
 The location comparison has a separate derivation. A reading guide cites the surprisal example without relying on it. Check the dependency choices with the researchers responsible for each result.
 
+## Check a shared input
+
+A challenge to one result and a change to a shared source can affect different sets of claims. The [Homeward replay](docs/replay.md#compare-the-producer-observation) compares a fresh producer digest with all nine records. For raw files, pass an explicit path with `--file`. The [audit guide](docs/records.md#check-the-inputs-behind-an-index) explains how to combine both checks and preserve prior review decisions. Missing observations stay visible.
+
 ## Exercise public review offline
 
 The sample histories are **simulations**. They make no allegations about the underlying research. Each file holds the full history up to that step.

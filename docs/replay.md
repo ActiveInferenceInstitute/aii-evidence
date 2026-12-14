@@ -20,3 +20,16 @@ uv run --frozen aii-evidence index "$out/claims.json" > "$out/index.json"
 The generator checks the comparison identity and first-cue values in both producers. The graph stores the digest of the versioned conditioning record as defined in the [profile guide](https://github.com/ActiveInferenceInstitute/aii-config/blob/ddd4deff759261422808647a03f7a43c109ec025/docs/conditioning.md). A mismatch stops regeneration. Keep the original reports and their file digests when recording a new run.
 
 A first-cue comparison alone cannot establish agreement at later times. The two calculations share an exported model. Treat them as complementary implementations with common inputs. A mathematical claim requires separate verification under explicit assumptions.
+
+## Compare the producer observation
+
+Use the fresh `check.json` from the preceding run. The comparison digest covers the versioned conditioning data and revision map. The SHA-256 of the entire profile file is a different quantity.
+
+```sh
+observed=$(uv run --frozen python -c 'import json,sys; print(json.load(open(sys.argv[1]))["conditioning"]["record_sha256"])' "$out/check.json")
+uv run --frozen aii-evidence audit "$out/claims.json" --digest weak/evidence@1 "$observed" > "$out/audit.json"
+uv run --frozen aii-evidence audit "$out/claims.json" --digest weak/evidence@1 "$observed" \
+  --prior-history examples/confirm.json --history examples/restore.json > "$out/restored-audit.json"
+```
+
+Both commands should return zero. Retain the producer report with the audit. With the confirm history alone the audit exits 1 and three claims carry a suspension. Supplying that same history as the required prefix of the earlier one-event report exits 2. The examples simulate a challenge for training.
