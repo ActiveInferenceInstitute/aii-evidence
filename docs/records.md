@@ -73,3 +73,7 @@ Without a baseline, `aii-evidence/source-audit-v1` checks sources and review his
 Record order and relation order have no effect. A citation edit changes the record containing it. Editing the cited claim alone leaves that record unaffected. The comparison isolates edits from source observations and challenges. The candidate index combines all three. A removed leaf still makes the audit incomplete, even when the candidate has no flagged records.
 
 An edit requests review and cannot establish a contradiction. Retain both editions and the comparison. Choose a new baseline only after independent review. Use `--prior-history` separately to require continuity of decisions. A challenge bound to an earlier version cannot be silently applied to a rewritten claim.
+
+## Trace a paired calculation
+
+The [noisy parity example](parity.md) separates two upstream mathematical sources, a numerical table, GNN software, a paper and two replay records. Local source names describe files relative to the example checkout. Supply their paths explicitly when auditing.
