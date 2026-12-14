@@ -1,0 +1,113 @@
+{
+  "claims": [
+    {
+      "cites": [],
+      "id": "policy/cost@1",
+      "requires": [],
+      "sha256": "8fb3ef4c5a077e07a2b4aad32c1af93a870a3315e3c0442a55909043d1c9d657",
+      "source": "https://github.com/ActiveInferenceInstitute/policy_entanglement/blob/91290b961c7fe2cd15c6de0ed84de06365cbfa06/docs/manuscript/refs/labels.yaml",
+      "statement": "For a finite predictive joint with Bayes conditional and preference support, equation 3.2 subtracts mutual information from expected negative log preference."
+    },
+    {
+      "cites": [
+        "policy/cost@1"
+      ],
+      "id": "gnn/efe@1",
+      "requires": [],
+      "sha256": "5d885c4c3e6c8ccdea4092e0d61b0198d20a7169c6f18490ecf344427ae60039",
+      "source": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/8e3661a828e4dd221698e500e0f5221cbe1493a3/src/gnn/analysis/finite_energy.py",
+      "statement": "The one-step expected free energy is outcome KL plus expected likelihood entropy in nats."
+    },
+    {
+      "cites": [],
+      "id": "gnn/vfe@1",
+      "requires": [],
+      "sha256": "5d885c4c3e6c8ccdea4092e0d61b0198d20a7169c6f18490ecf344427ae60039",
+      "source": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/8e3661a828e4dd221698e500e0f5221cbe1493a3/src/gnn/analysis/finite_energy.py",
+      "statement": "Observed variational free energy for a fixed observation is trial-to-prior KL minus expected log likelihood in nats."
+    },
+    {
+      "cites": [],
+      "id": "gnn/gfe@1",
+      "requires": [
+        "gnn/vfe@1"
+      ],
+      "sha256": "5d885c4c3e6c8ccdea4092e0d61b0198d20a7169c6f18490ecf344427ae60039",
+      "source": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/8e3661a828e4dd221698e500e0f5221cbe1493a3/src/gnn/analysis/finite_energy.py",
+      "statement": "For the finite one-step generalized functional, add policy KL and observed VFE to the policy average of candidate-to-prediction KL, risk and ambiguity under each candidate."
+    },
+    {
+      "cites": [],
+      "id": "meter/action@1",
+      "requires": [
+        "gnn/efe@1"
+      ],
+      "sha256": "77409f09ba8531f7fac0f0637a3bee7b38fd53b95212162ab752f5fa5eb601a7",
+      "source": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/8e3661a828e4dd221698e500e0f5221cbe1493a3/tests/analysis/test_finite_energy.py",
+      "statement": "Under the meter fixture, one_step_efe ranks action 1 below action 0 in cost. The older approximation reverses this order."
+    },
+    {
+      "cites": [],
+      "id": "meter/generalized@1",
+      "requires": [
+        "gnn/gfe@1"
+      ],
+      "sha256": "77409f09ba8531f7fac0f0637a3bee7b38fd53b95212162ab752f5fa5eb601a7",
+      "source": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/8e3661a828e4dd221698e500e0f5221cbe1493a3/tests/analysis/test_finite_energy.py",
+      "statement": "For the named fixture with future beliefs R, the generalized functional is 2.450277477629725 nats to 1e-12."
+    },
+    {
+      "cites": [
+        "policy/cost@1"
+      ],
+      "id": "grid/efe@1",
+      "requires": [],
+      "sha256": "097ae28eb8ee894e8928f1b862ce5bce86cdaf8ed5a1793f42c75465089fefb9",
+      "source": "https://github.com/ActiveInferenceInstitute/Start/blob/f3391eb71773b4c97f6de0985a01916da4f904c5/examples/efe/model.js",
+      "statement": "Under perfect observation of the independent attributes, preference cost minus information gain equals outcome KL in bits."
+    },
+    {
+      "cites": [],
+      "id": "grid/flat@1",
+      "requires": [
+        "grid/efe@1"
+      ],
+      "sha256": "43de7562f88ca6ea05c2f1d10687a767a85943265147614dea45f609beb168f6",
+      "source": "https://github.com/ActiveInferenceInstitute/Start/blob/f3391eb71773b4c97f6de0985a01916da4f904c5/examples/efe/model.test.js",
+      "statement": "With twelve equally likely outcomes and matching preferences the one-step cost and gain cancel to within 1e-10 bits."
+    },
+    {
+      "cites": [
+        "gnn/vfe@1"
+      ],
+      "id": "gaussian/vfe@1",
+      "requires": [],
+      "sha256": "839037e85c4a112703b54a182f52fc7a9f2a057b3401411d88185910fd239b85",
+      "source": "https://github.com/ActiveInferenceInstitute/Start/blob/f3391eb71773b4c97f6de0985a01916da4f904c5/examples/vfe/model.js",
+      "statement": "The Gaussian variational calculation keeps negative log evidence fixed as the posterior mean changes."
+    },
+    {
+      "cites": [],
+      "id": "gaussian/gap@1",
+      "requires": [
+        "gaussian/vfe@1"
+      ],
+      "sha256": "df46e6a2fb0a83163b0f451b7efe27ba3e7cfa65f33b39dcdd5181cf212ed342",
+      "source": "https://github.com/ActiveInferenceInstitute/Start/blob/f3391eb71773b4c97f6de0985a01916da4f904c5/examples/vfe/model.test.js",
+      "statement": "At fixed optimal variance, shifting the mean increases free energy by the posterior KL in nats."
+    },
+    {
+      "cites": [],
+      "id": "comparison/identity@1",
+      "requires": [
+        "policy/cost@1",
+        "gnn/efe@1",
+        "grid/efe@1"
+      ],
+      "sha256": "89ef24e2b1bf8436f0dd2dbd68ed9dadf20a98118b62b232297364d25b2b8b6c",
+      "source": "https://github.com/ActiveInferenceInstitute/Start/blob/f3391eb71773b4c97f6de0985a01916da4f904c5/examples/efe/README.md",
+      "statement": "For the same product distribution and perfect observations, multiplying grid EFE in bits by ln(2) gives the GNN one-step risk in nats and the preference-cost form of equation 3.2."
+    }
+  ],
+  "schema": "aii-evidence/v1"
+}
