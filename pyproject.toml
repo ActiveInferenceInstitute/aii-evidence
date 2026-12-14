@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aii-evidence"
+version = "0.1.0"
+description = "Trace dependencies, challenges and replay evidence for versioned scientific claims"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/ActiveInferenceInstitute/aii-evidence"
+
+[project.scripts]
+aii-evidence = "aii_evidence.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8.3,<10", "pytest-cov>=6,<9", "mypy>=1.15,<3", "ruff>=0.12,<1"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+[tool.ruff.lint]
+extend-select = ["I"]
+[tool.mypy]
+python_version = "3.11"
+check_untyped_defs = true
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+[tool.coverage.report]
+fail_under = 80

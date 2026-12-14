@@ -1,0 +1,96 @@
+{
+  "claims": [
+    {
+      "cites": [],
+      "id": "gnn/observation@1",
+      "requires": [],
+      "sha256": "a962d6a8440ab3dfcf252063898d3d4e2e08a59833d4f41750adb11209258b0f",
+      "source": "https://github.com/ActiveInferenceInstitute/aii-config/blob/ddd4deff759261422808647a03f7a43c109ec025/examples/homeward.json",
+      "statement": "Fix the first marine faint cue and the prior on sea and outlet."
+    },
+    {
+      "cites": [],
+      "id": "reference/evidence@1",
+      "requires": [
+        "gnn/observation@1"
+      ],
+      "sha256": "a962d6a8440ab3dfcf252063898d3d4e2e08a59833d4f41750adb11209258b0f",
+      "source": "https://github.com/ActiveInferenceInstitute/aii-config/blob/ddd4deff759261422808647a03f7a43c109ec025/examples/homeward.json",
+      "statement": "The reference sensor gives predictive probability 57/128."
+    },
+    {
+      "cites": [],
+      "id": "reference/posterior@1",
+      "requires": [
+        "gnn/observation@1"
+      ],
+      "sha256": "a962d6a8440ab3dfcf252063898d3d4e2e08a59833d4f41750adb11209258b0f",
+      "source": "https://github.com/ActiveInferenceInstitute/aii-config/blob/ddd4deff759261422808647a03f7a43c109ec025/examples/homeward.json",
+      "statement": "The reference posterior is (18/19, 1/19)."
+    },
+    {
+      "cites": [],
+      "id": "weak/evidence@1",
+      "requires": [
+        "gnn/observation@1"
+      ],
+      "sha256": "a962d6a8440ab3dfcf252063898d3d4e2e08a59833d4f41750adb11209258b0f",
+      "source": "https://github.com/ActiveInferenceInstitute/aii-config/blob/ddd4deff759261422808647a03f7a43c109ec025/examples/homeward.json",
+      "statement": "The weak sensor gives predictive probability 19/128."
+    },
+    {
+      "cites": [],
+      "id": "weak/posterior@1",
+      "requires": [
+        "gnn/observation@1"
+      ],
+      "sha256": "a962d6a8440ab3dfcf252063898d3d4e2e08a59833d4f41750adb11209258b0f",
+      "source": "https://github.com/ActiveInferenceInstitute/aii-config/blob/ddd4deff759261422808647a03f7a43c109ec025/examples/homeward.json",
+      "statement": "The weak posterior is (18/19, 1/19)."
+    },
+    {
+      "cites": [],
+      "id": "comparison/surprisal@1",
+      "requires": [
+        "reference/evidence@1",
+        "weak/evidence@1"
+      ],
+      "sha256": "a962d6a8440ab3dfcf252063898d3d4e2e08a59833d4f41750adb11209258b0f",
+      "source": "https://github.com/ActiveInferenceInstitute/aii-config/blob/ddd4deff759261422808647a03f7a43c109ec025/examples/homeward.json",
+      "statement": "The weak sensor adds ln 3 nats of surprisal."
+    },
+    {
+      "cites": [],
+      "id": "comparison/location@1",
+      "requires": [
+        "reference/posterior@1",
+        "weak/posterior@1"
+      ],
+      "sha256": "a962d6a8440ab3dfcf252063898d3d4e2e08a59833d4f41750adb11209258b0f",
+      "source": "https://github.com/ActiveInferenceInstitute/aii-config/blob/ddd4deff759261422808647a03f7a43c109ec025/examples/homeward.json",
+      "statement": "The posterior agrees under both laws."
+    },
+    {
+      "cites": [],
+      "id": "edition/figure@1",
+      "requires": [
+        "comparison/location@1",
+        "comparison/surprisal@1"
+      ],
+      "sha256": "a962d6a8440ab3dfcf252063898d3d4e2e08a59833d4f41750adb11209258b0f",
+      "source": "https://github.com/ActiveInferenceInstitute/aii-config/blob/ddd4deff759261422808647a03f7a43c109ec025/examples/homeward.json",
+      "statement": "Show unchanged posterior alongside the changed cue probability."
+    },
+    {
+      "cites": [
+        "comparison/surprisal@1"
+      ],
+      "id": "guide/definition@1",
+      "requires": [],
+      "sha256": "a962d6a8440ab3dfcf252063898d3d4e2e08a59833d4f41750adb11209258b0f",
+      "source": "https://github.com/ActiveInferenceInstitute/aii-config/blob/ddd4deff759261422808647a03f7a43c109ec025/examples/homeward.json",
+      "statement": "A conditional probability is defined for events of positive probability."
+    }
+  ],
+  "schema": "aii-evidence/v1"
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "case": "training-only",
+    "claim": "weak/evidence@1",
+    "event": "report",
+    "actor": "example-researcher",
+    "reason": "A reviewer suspects that the sensor law was copied incorrectly.",
+    "evidence": "exercise/input",
+    "claim_sha256": "a2f8ae54bddad48122772008829c9ec30a428267c322784382cda012c42db3ad"
+  }
+]

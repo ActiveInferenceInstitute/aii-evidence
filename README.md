@@ -1,0 +1,44 @@
+# aii-evidence
+
+Find the claims, figures and editions that need another look when a result changes. This offline tool reads versioned records and builds a reproducible dependency index. It uses Python 3.11 or newer and has no runtime package dependencies.
+
+## Trace a scientific change
+
+The [Homeward comparison](https://github.com/ActiveInferenceInstitute/aii-config/blob/ddd4deff759261422808647a03f7a43c109ec025/docs/conditioning.md) pairs a formal worksheet with a JavaScript model calculation. Two sensors give the same posterior on the original prior. The second sensor gives the cue a third of the predictive probability. Changing the evidence result can affect the surprisal comparison even when a separate calculation still establishes the posterior.
+
+Run from this checkout with [uv](https://docs.astral.sh/uv/).
+
+```sh
+uv sync --frozen
+uv run --frozen aii-evidence index examples/homeward.json --changed weak/evidence@1
+```
+
+In `impact`, three records need review. The other six have no flag under the recorded dependencies.
+
+| Record | Why it needs review |
+| --- | --- |
+| weak/evidence@1 | The changed result |
+| comparison/surprisal@1 | The logarithmic comparison requires the probability |
+| edition/figure@1 | The display depends on the comparison |
+
+The location comparison has a separate derivation. A reading guide cites the surprisal example without relying on it. Check the dependency choices with the researchers responsible for each result.
+
+## Exercise public review offline
+
+The sample histories are **simulations**. They make no allegations about the underlying research. Each file holds the full history up to that step.
+
+```sh
+uv run --frozen aii-evidence index examples/homeward.json --history examples/report.json
+uv run --frozen aii-evidence index examples/homeward.json --history examples/confirm.json
+uv run --frozen aii-evidence index examples/homeward.json --history examples/restore.json
+```
+
+The same three records move from review to suspension and then return to unflagged. The final index preserves every event. An unflagged claim still requires scientific review and any necessary proofs. This program has no authority to certify research or release software.
+
+## Reuse the index
+
+- [Record format and decisions](docs/records.md) covers missing premises, version changes and independent review.
+- [Reproduce the example](docs/replay.md) links the GNN model, the GEO calculation, FEP Formal and the ontology.
+- [Contributor checks](AGENTS.md) describe the local and installed tests.
+
+Only submit material cleared for public distribution. Keep restricted evidence under the control of its owner. The software is available under the [Apache License 2.0](LICENSE). Linked sources retain their own licenses.
