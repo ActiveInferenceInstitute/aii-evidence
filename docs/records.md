@@ -77,3 +77,31 @@ An edit requests review and cannot establish a contradiction. Retain both editio
 ## Trace a paired calculation
 
 The [noisy parity example](parity.md) separates two upstream mathematical sources, a numerical table, GNN software, a paper and two replay records. Local source names describe files relative to the example checkout. Supply their paths explicitly when auditing.
+
+## Combine independent inputs
+
+Use [compose](composition.md) with at least two `--part NAME FILE` pairs.
+A label starts with an ASCII letter or digit and continues with those
+characters, dots, underscores or hyphens. Labels must be distinct. They
+identify inputs chosen by the operator and do not authenticate authors.
+
+The ordinary result is a claim document suitable for `index`, `audit` and
+`diff`. An identical ID in different inputs must agree on every normalized
+field, including its source, digest, statement and both kinds of relation.
+The program sorts relation lists and claim IDs. Each input still enforces
+its own unique IDs. Neither provider order nor a repeated claim confers
+priority. Cycles are checked again after composition.
+
+With `--report`, the result has schema `aii-evidence/composition-v1`.
+`document` contains the ordinary result, `parts` maps each label to its
+normalized index digest, and `providers` lists every contributing label
+for each ID. `index_sha256` describes the merged index with no events or
+changes. `missing` lists absent required premises. `composition_sha256`
+covers these fields and the schema using the index digest convention.
+A renamed part changes attribution while preserving the merged claims.
+
+Exit 0 means the graph has no missing premises. An incomplete graph exits
+1 and is still printed. An unresolved citation alone is permitted. Invalid
+inputs, conflicts and cycles exit 2 without a result. Supply observations
+and review history to the combined audit explicitly. Compare the composed
+editions with `diff` and compare attribution separately in their reports.

@@ -1,0 +1,65 @@
+{
+  "schema": "aii-evidence/v1",
+  "claims": [
+    {
+      "id": "ontology/vfe@1",
+      "statement": "The ontology publishes term-variational-free-energy as Variational Free Energy. In this comparison its role concerns a measured outcome.",
+      "source": "https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/87a6ad3f0f0213b3702c7e01f51fac92e1601f39/ontology.source.json",
+      "sha256": "5ce48583956ebf20769464864332cf66519dc51303bbe973862577a3288a0f59",
+      "requires": [],
+      "cites": []
+    },
+    {
+      "id": "ontology/efe@1",
+      "statement": "The ontology publishes term-expected-free-energy as Expected Free Energy. In this comparison its role concerns a policy forecast.",
+      "source": "https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/87a6ad3f0f0213b3702c7e01f51fac92e1601f39/ontology.source.json",
+      "sha256": "5ce48583956ebf20769464864332cf66519dc51303bbe973862577a3288a0f59",
+      "requires": [],
+      "cites": []
+    },
+    {
+      "id": "ontology/gfe@1",
+      "statement": "The ontology publishes term-generalized-free-energy as Generalized Free Energy. In this comparison its role concerns past inference and future beliefs.",
+      "source": "https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/87a6ad3f0f0213b3702c7e01f51fac92e1601f39/ontology.source.json",
+      "sha256": "5ce48583956ebf20769464864332cf66519dc51303bbe973862577a3288a0f59",
+      "requires": [],
+      "cites": []
+    },
+    {
+      "id": "formal/attainment@1",
+      "statement": "In the finite observed model with positive posterior, VFE equals outcome surprisal exactly when recognition is the posterior.",
+      "source": "https://github.com/ActiveInferenceInstitute/fep_formal/blob/f62dd3fb88a0f1497375e5eedb5d36af0057d91a/specs/mathematical-foundations/EnergyFunctionals.lean",
+      "sha256": "05e8e2f9211f800f09512283fda64654473c80bebfa3b55d13513cd4db5d5032",
+      "requires": [],
+      "cites": [
+        "ontology/vfe@1"
+      ]
+    },
+    {
+      "id": "formal/reduction@1",
+      "statement": "Under FullSupport, predictive_reduction identifies the one-step future term at the predicted state law with expected free energy for that policy.",
+      "source": "https://github.com/ActiveInferenceInstitute/fep_formal/blob/f62dd3fb88a0f1497375e5eedb5d36af0057d91a/specs/mathematical-foundations/EnergyFunctionals.lean",
+      "sha256": "05e8e2f9211f800f09512283fda64654473c80bebfa3b55d13513cd4db5d5032",
+      "requires": [],
+      "cites": [
+        "ontology/efe@1",
+        "ontology/gfe@1"
+      ]
+    },
+    {
+      "id": "alignment/reduction@1",
+      "statement": "The GNN one-step formulas and finite Lean reduction agree on the role of the candidate law when it equals prediction. The policy divergence and weighted observed terms remain in the generalized objective.",
+      "source": "https://github.com/ActiveInferenceInstitute/fep_formal/blob/f62dd3fb88a0f1497375e5eedb5d36af0057d91a/specs/mathematical-foundations/energy-functionals.md",
+      "sha256": "f12abb06fdcb2e6a3bbbbd223ad3b83b0b0152d065e1f51f97cf71867ddf795d",
+      "requires": [
+        "formal/reduction@1",
+        "gnn/efe@1",
+        "gnn/gfe@1"
+      ],
+      "cites": [
+        "formal/attainment@1",
+        "gnn/vfe@1"
+      ]
+    }
+  ]
+}
