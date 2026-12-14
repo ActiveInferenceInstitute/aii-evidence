@@ -1,0 +1,9 @@
+{
+  "table_sha256": "55323d9dac1c55cd29efd3d4e0082a6ecfdd9a07c36d90a9e1c8a85fbb43b05d",
+  "trace_sha256": "1d0562b69a5debae74e83aa7d3c334edb3ea5a03f1cfeff10e9f62a505be1f5a",
+  "rows": 258,
+  "comparisons": 772,
+  "zero_endpoints": 4,
+  "shared_witnesses": 128,
+  "gnn_source_sha256": "c86691747fc37c3bd8fc2e248e268a0093b141d66a4c75ea8e8d9b76dcb655cb"
+}
