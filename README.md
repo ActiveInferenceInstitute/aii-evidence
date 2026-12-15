@@ -59,6 +59,13 @@ from five repositories and shows how to audit the combined document.
 table and GNN's exact sign operator. Change a mathematical assumption,
 the table or the implementation and compare the claims marked for review.
 
+## Compare two lines of evidence
+
+[Trace shared premises](docs/records.md#find-shared-premises-across-two-results)
+to see where the numerical grid and the manuscript depend on the same law.
+The comparison also identifies identical source digests under different
+claim names and reports missing or challenged premises on each path.
+
 ## Reuse the index
 
 - [Record format and decisions](docs/records.md) covers missing premises, version changes and independent review.
