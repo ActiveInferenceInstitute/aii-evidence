@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from .compose import compose
+from .conventions import compare
 from .graph import build, diff, read, require
 from .overlap import overlap
 from .sources import audit
@@ -25,6 +26,13 @@ def main(argv=None):
     join.add_argument(
         "--report", action="store_true", help="include provenance and missing premises"
     )
+    assumptions = subs.add_parser("conventions", help="compare two source-bound profiles")
+    assumptions.add_argument("input", type=Path)
+    assumptions.add_argument("left", type=Path)
+    assumptions.add_argument("right", type=Path)
+    assumptions.add_argument("--left-source", type=Path, required=True)
+    assumptions.add_argument("--right-source", type=Path, required=True)
+    assumptions.add_argument("--history", type=Path)
     pair = subs.add_parser("overlap", help="compare required premises and recorded sources")
     pair.add_argument("input", type=Path)
     pair.add_argument("left")
@@ -68,6 +76,15 @@ def main(argv=None):
         doc = read(args.input)
         if args.command == "diff":
             result = diff(doc, read(args.candidate))
+        elif args.command == "conventions":
+            result = compare(
+                doc,
+                read(args.left),
+                read(args.right),
+                args.left_source.read_bytes(),
+                args.right_source.read_bytes(),
+                events=review_events(args.history) if args.history else [],
+            )
         elif args.command == "overlap":
             result = overlap(
                 doc,
@@ -87,6 +104,8 @@ def main(argv=None):
         else:
             result = build(doc, review_events(args.history) if args.history else [], args.changed)
         print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
+        if args.command == "conventions":
+            return int(result["status"] != "matched")
         if args.command == "overlap":
             return int(result["status"] == "incomplete")
         return 1 if args.command == "audit" and not result["complete"] else 0

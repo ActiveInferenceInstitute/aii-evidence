@@ -66,6 +66,13 @@ to see where the numerical grid and the manuscript depend on the same law.
 The comparison also identifies identical source digests under different
 claim names and reports missing or challenged premises on each path.
 
+## Compare free energy conventions
+
+The [offline comparison](docs/records.md#compare-free-energy-conventions)
+binds observed, predictive and generalized costs to exact producer bytes.
+Replay an example where changing the recognition law reverses the generalized
+contrast while the expected free energy comparison stays fixed.
+
 ## Reuse the index
 
 - [Record format and decisions](docs/records.md) covers missing premises, version changes and independent review.
