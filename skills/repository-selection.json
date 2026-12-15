@@ -1,5 +1,5 @@
 {
-  "host_baseline": "38ddcf62e0baf1a37128fe11befe1ab85fd144cc",
+  "host_baseline": "d89060d0e82d46cb7f83e91ca3f782d75844213a",
   "host_guides": {
     "aii-trace-research-claim/AGENTS.md": "b62e2ecc511e35c750446bb20165b5df771aaa2d70f7c46353a4fe361baeba44",
     "aii-trace-research-claim/README.md": "2e6ca84e62132851ae1c2f4991448f6b1e73c08507ef1f47270ec08a4119ab00",
@@ -9,10 +9,12 @@
   "host_repository": "ActiveInferenceInstitute/aii-evidence",
   "schema": "aii-host-skill-bundle/v1",
   "selected_ids": [
+    "aii-index-evidence-impact",
     "aii-trace-research-claim"
   ],
   "selection": {
     "direct_skills": [
+      "aii-index-evidence-impact",
       "aii-trace-research-claim"
     ],
     "prerequisite_skills": [],
@@ -33,6 +35,17 @@
       {
         "qualification": "reference",
         "revision": "06f6617c8aff1a2fbf625a419daf0e8dd2398edb",
+        "route_id": "index-evidence-impact-worked-procedure",
+        "run_ids": [],
+        "runtime": "local",
+        "skills": [
+          "aii-index-evidence-impact"
+        ],
+        "url": "https://github.com/ActiveInferenceInstitute/aii-evidence/blob/06f6617c8aff1a2fbf625a419daf0e8dd2398edb/README.md"
+      },
+      {
+        "qualification": "reference",
+        "revision": "06f6617c8aff1a2fbf625a419daf0e8dd2398edb",
         "route_id": "repo-1496598715",
         "run_ids": [],
         "runtime": null,
@@ -45,7 +58,7 @@
     "url": "https://github.com/ActiveInferenceInstitute/aii-evidence/blob/06f6617c8aff1a2fbf625a419daf0e8dd2398edb/README.md"
   },
   "skills_source": {
-    "commit": "457569ea302bb8e776fa773e4202cda7a6b93f58",
+    "commit": "472c77a40b751349e09583bae328e5879249ee55",
     "repository": "ActiveInferenceInstitute/aii-active-inference-skills"
   }
 }
