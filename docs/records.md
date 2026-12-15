@@ -147,3 +147,30 @@ Unrelated challenges leave the target statuses alone. Exit 0 covers both
 `overlap` and `no_recorded_overlap`. Invalid graphs, identical targets
 or unknown IDs exit 2. The report digest covers both routes, findings and
 the index digest, using the same encoding as the index.
+
+## Compare free energy conventions
+
+Run `aii-evidence conventions claims.json left.json right.json --left-source first.json --right-source second.json`. Pass `--history` to include known review events. The two source paths are explicit local inputs. The reader never executes a producer. For each profile it checks the normalized claim digest and the supplied file's SHA-256 against the v1 claim. A byte match authenticates the input to this comparison only. The asserted conventions still need scientific review.
+
+Each optional `aii-evidence/conventions-v1` profile contains `schema`, `claim`, `claim_sha256`, `producer_sha256`, `parser_label` and `fields`. The label may be null. This version handles two-sided contrasts. Use the following fields.
+
+- Specify `term_id`, `optimization` (minimize or maximize), `gap_order` (minuend then subtrahend), `units` (nats or bits), `measure`, `support`, `conditioning`, `horizon`, `selection` and `branch_visibility`. Use null for an unspecified convention. This profile compares finite observed costs at horizon zero and forecasts at positive horizons.
+- The observed term `term-variational-free-energy` requires ordered `recognition` and `joint` law identities. The predictive term `term-expected-free-energy` requires `prediction`, `channel` and `preference`. Each identity is a pair of SHA-256 digests in gap order, including repeats if both sides use the same law.
+- The combined term `term-generalized-free-energy` needs both sets of fields and `candidate`, `policy_weights`, `policy_prior` and `divergence` (candidate_to_prediction or prediction_to_candidate). The law digests use the normalized JSON encoding of their producer's ordered arrays. Preserve axes and event meaning. A future candidate equal to prediction removes its state divergence. The observed cost and policy divergence still enter the complete objective.
+
+A matching report exits 0. Conflicts, missing assumptions and reviews exit 1. Invalid records and stale inputs exit 2. Opposite cost signs, hidden versus revealed transitions and conditioning versus intervention require review. This version never converts units. A nats/bits discrepancy produces `unit_witness_required`. Reconciliation requires a separate reviewed conversion witness bound to both inputs. A profile match cannot certify equivalence or authorize adoption.
+
+### Reproduce a change of recognition law
+
+Use a clean checkout of [the ontology projection](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/tree/8e6e29c0d3d3d8edae9d59058535f39492d86d49) as a sibling. The adapter pins the actual producer output bytes, including the null generalized parser label. Run the producer explicitly before invoking the data-only reader.
+
+```sh
+out=$(mktemp -d)
+(cd ../Active_Inference_Ontology && python3 -m scripts.functional_projection) > "$out/functional_projection.json"
+uv run --frozen python examples/compare_projection.py "$out/functional_projection.json" "$out/profiles"
+uv run --frozen aii-evidence conventions "$out/profiles/EFE.json" \
+  "$out/profiles/EFE-posterior.json" "$out/profiles/EFE-uniform.json" \
+  --left-source "$out/functional_projection.json" --right-source "$out/functional_projection.json"
+```
+
+Only the observed recognition law changes. The expected free energy contrast remains +0.04316844 nats. The variational contrast moves from zero to −0.07896324 nats and the generalized contrast changes sign, from +0.04316844 to −0.03579479 nats. The latter two profiles flag the recognition role. In this example a single policy has unit weight and unit prior mass.
