@@ -105,3 +105,45 @@ Exit 0 means the graph has no missing premises. An incomplete graph exits
 inputs, conflicts and cycles exit 2 without a result. Supply observations
 and review history to the combined audit explicitly. Compare the composed
 editions with `diff` and compare attribution separately in their reports.
+
+## Find shared premises across two results
+
+Two successful calculations may share the one assumption under review.
+Compare their recorded dependencies before counting them as separate evidence.
+
+```sh
+uv run --frozen aii-evidence overlap examples/parity.json grid/paired@1 paper/contrast@1
+```
+
+Both paths reach `parity/law@1`. The calculation uses the endpoint grid and
+the tie result to get there. The paper uses the law directly. A correction
+to the law therefore puts both results in scope. A correction to the sign
+operator alone reaches the grid through `gnn/exact@1`.
+
+Each side includes the target itself and one shortest path to each required
+ancestor, with ties resolved by sorted claim IDs. A cited paper alone adds no
+dependency. The report separates the following observations.
+
+| Report field | What to review |
+| --- | --- |
+| `shared_claims` | Known claims on both routes, including one target if the other requires it |
+| `shared_sources` | Equal literal source identifiers, even if the digests differ |
+| `shared_digests` | Equal recorded SHA-256 values, even under distinct names |
+| `missing_paths` | Paths on that side ending at absent premises |
+| `shared_missing` | Unresolved identifiers required on both routes |
+
+A common file can contain independent arguments. Different files can copy
+the same argument. Use the paths to inspect the underlying work. A result of
+`no_recorded_overlap` establishes only a property of the supplied graph.
+Check actual source bytes with [audit](#check-the-inputs-behind-an-index).
+The overlap command reads the claim document and optional history only.
+
+Supply `--history examples/confirm.json` with `examples/homeward.json`
+to see how a suspension of `weak/evidence@1` affects `edition/figure@1`
+while `weak/posterior@1` remains unflagged. The recorded source digest
+still appears on both routes. A suspended, missing or challenged premise
+under either target returns `incomplete` and exit 1, retaining all findings.
+Unrelated challenges leave the target statuses alone. Exit 0 covers both
+`overlap` and `no_recorded_overlap`. Invalid graphs, identical targets
+or unknown IDs exit 2. The report digest covers both routes, findings and
+the index digest, using the same encoding as the index.

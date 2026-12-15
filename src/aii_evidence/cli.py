@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .compose import compose
 from .graph import build, diff, read, require
+from .overlap import overlap
 from .sources import audit
 
 
@@ -24,6 +25,11 @@ def main(argv=None):
     join.add_argument(
         "--report", action="store_true", help="include provenance and missing premises"
     )
+    pair = subs.add_parser("overlap", help="compare required premises and recorded sources")
+    pair.add_argument("input", type=Path)
+    pair.add_argument("left")
+    pair.add_argument("right")
+    pair.add_argument("--history", type=Path)
     idx = subs.add_parser("index", help="rebuild a versioned dependency index")
     idx.add_argument("input", type=Path)
     idx.add_argument("--history", type=Path)
@@ -62,6 +68,13 @@ def main(argv=None):
         doc = read(args.input)
         if args.command == "diff":
             result = diff(doc, read(args.candidate))
+        elif args.command == "overlap":
+            result = overlap(
+                doc,
+                args.left,
+                args.right,
+                events=review_events(args.history) if args.history else [],
+            )
         elif args.command == "audit":
             result = audit(
                 doc,
@@ -74,6 +87,8 @@ def main(argv=None):
         else:
             result = build(doc, review_events(args.history) if args.history else [], args.changed)
         print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
+        if args.command == "overlap":
+            return int(result["status"] == "incomplete")
         return 1 if args.command == "audit" and not result["complete"] else 0
     except (ValueError, OSError, TypeError) as exc:
         print(f"aii-evidence: {exc}", file=sys.stderr)

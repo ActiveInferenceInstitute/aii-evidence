@@ -2,6 +2,11 @@
 
 The package owns the offline index. Producers own their scientific methods. Keep the CLI data-only. Never execute a command or load a module named in a claim. Preserve the distinctions between a necessary premise, a citation, an unavailable input and a reviewed contradiction.
 
+For [overlap reports](docs/records.md#find-shared-premises-across-two-results),
+keep source locators, digests and premise IDs separate. Exercise the
+[comparison tests](tests/test_overlap.py) with shared, absent, challenged
+and citation-only inputs. Independence requires scientific review.
+
 ## Check a change
 
 From the project root run the following with Python 3.11 and 3.15 in separate uv environments.
