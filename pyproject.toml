@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "aii-evidence"
-version = "0.1.0"
+version = "2026.12.16"
 description = "Trace dependencies, challenges and replay evidence for versioned scientific claims"
 readme = "README.md"
 license = "Apache-2.0"

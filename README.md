@@ -81,6 +81,12 @@ contrast while the expected free energy comparison stays fixed.
 
 Only submit material cleared for public distribution. Keep restricted evidence under the control of its owner. The software is available under the [Apache License 2.0](LICENSE). Linked sources retain their own licenses.
 
+## Distribution versions
+
+The package uses the UTC release date. Git tags use `vYYYY.MM.DD` and Python metadata omits leading zeros. Further releases on the same day append `.1`, `.2` and so on. For example, the tag `v2027.01.04.1` corresponds to Python version `2027.1.4.1`. Earlier tags and published artifacts retain their original identities.
+
+Index schemas and signed source identities retain their own versions. Rebuild an index from the same inputs and compare its bytes before adopting a new package.
+
 ## Active Inference Skills
 
 See the [repository skill bundle](skills/README.md) for portable procedures, pinned sources, and installation instructions.
