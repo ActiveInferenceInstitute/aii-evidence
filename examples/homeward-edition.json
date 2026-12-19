@@ -1,0 +1,15 @@
+{
+  "claims": [
+    {
+      "cites": [],
+      "id": "edition/homeward-exercise@1",
+      "requires": [
+        "edition/figure@1"
+      ],
+      "sha256": "9dd8cfe6cf0fb08bf5ec159e640461d06f6debb446356691f36561435ed2abda",
+      "source": "examples/homeward-edition-decision.json",
+      "statement": "Include the Homeward figure in this exercise."
+    }
+  ],
+  "schema": "aii-evidence/v1"
+}
