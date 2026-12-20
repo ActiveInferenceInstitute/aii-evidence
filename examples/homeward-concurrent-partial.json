@@ -1,0 +1,47 @@
+[
+  {
+    "case": "training-only",
+    "claim": "weak/evidence@1",
+    "event": "report",
+    "actor": "example-researcher",
+    "reason": "A reviewer suspects that the sensor law was copied incorrectly.",
+    "evidence": "exercise/input",
+    "claim_sha256": "a2f8ae54bddad48122772008829c9ec30a428267c322784382cda012c42db3ad"
+  },
+  {
+    "case": "exercise-premise",
+    "claim": "gnn/observation@1",
+    "event": "report",
+    "actor": "premise-reporter",
+    "reason": "The simulated first-cue premise may use the wrong prior.",
+    "evidence": "exercise/prior-input",
+    "claim_sha256": "58e588ad0b613f4f5ba4c5b5279a7e85b8d4402e7058769409ec5d9f32e504e7"
+  },
+  {
+    "case": "training-only",
+    "claim": "weak/evidence@1",
+    "event": "confirm",
+    "actor": "example-replicator",
+    "reason": "A deliberately altered exercise fixture reproduces the mismatch.",
+    "evidence": "exercise/mutant",
+    "claim_sha256": "a2f8ae54bddad48122772008829c9ec30a428267c322784382cda012c42db3ad"
+  },
+  {
+    "case": "exercise-premise",
+    "claim": "gnn/observation@1",
+    "event": "confirm",
+    "actor": "premise-replicator",
+    "reason": "The deliberately altered prior differs from the exercise premise.",
+    "evidence": "exercise/prior-mutant",
+    "claim_sha256": "58e588ad0b613f4f5ba4c5b5279a7e85b8d4402e7058769409ec5d9f32e504e7"
+  },
+  {
+    "case": "training-only",
+    "claim": "weak/evidence@1",
+    "event": "restore",
+    "actor": "example-reviewer",
+    "reason": "A clean run checks the original law and matches both calculations.",
+    "evidence": "exercise/replay",
+    "claim_sha256": "a2f8ae54bddad48122772008829c9ec30a428267c322784382cda012c42db3ad"
+  }
+]

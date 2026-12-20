@@ -46,6 +46,58 @@ Repeat the first two options as needed. Only explicit command-line paths are ope
 
 For example, a direct challenge to one [Homeward result](../examples/homeward.json) affects three records. The nine records share the same conditioning record. A mismatch in that shared record places all nine under review, including the guide that only cites the comparison. Here the guide has a separate problem with its own input. A citation alone still causes no propagation.
 
+### Audit the Homeward exercise decision
+
+The [exercise edition](../examples/homeward-edition.json) requires the figure
+claim but records a different decision: include the figure to teach how the
+same posterior can accompany different probabilities of observing the first
+cue. It binds to the raw bytes of the
+[illustrative decision file](../examples/homeward-edition-decision.json), not
+to the producer's conditioning digest. The decision is limited to the
+first-cue exercise; it does not approve publication.
+
+From the repository root, use `out` and `observed` from the
+[pinned producer replay](replay.md#compare-the-producer-observation):
+
+```sh
+uv run --frozen aii-evidence compose --part producer examples/homeward.json \
+  --part edition examples/homeward-edition.json > "$out/homeward-exercise.json"
+uv run --frozen aii-evidence audit "$out/homeward-exercise.json" \
+  --prior-history examples/homeward-concurrent-partial.json \
+  --history examples/homeward-concurrent-restored.json \
+  --digest weak/evidence@1 "$observed"
+uv run --frozen aii-evidence audit "$out/homeward-exercise.json" \
+  --prior-history examples/homeward-concurrent-partial.json \
+  --history examples/homeward-concurrent-restored.json \
+  --digest weak/evidence@1 "$observed" \
+  --file edition/homeward-exercise@1 examples/homeward-edition-decision.json
+```
+
+The first audit exits 1: the producer's nine records match, but
+`edition/homeward-exercise@1` is still unchecked, even with both challenges
+restored. The second exits 0 because both sources match and the restored
+history leaves no open cases. Supplying only the decision file matches the
+decision but leaves the required producer inputs unchecked. Even a whitespace
+change in the decision file makes that source a mismatch and the audit
+incomplete; it does not change the producer observations.
+
+To compare editions, use the producer-only records as the baseline and
+supply both observations:
+
+```sh
+uv run --frozen aii-evidence audit "$out/homeward-exercise.json" \
+  --baseline examples/homeward.json \
+  --prior-history examples/homeward-concurrent-partial.json \
+  --history examples/homeward-concurrent-restored.json \
+  --digest weak/evidence@1 "$observed" \
+  --file edition/homeward-exercise@1 examples/homeward-edition-decision.json
+```
+
+Every source matches, and the producer records are unchanged. The audit
+still exits 1: `edited` and `after` contain only the added
+`edition/homeward-exercise@1` decision, and `before` is empty. A new decision
+requires review even when its source matches.
+
 ## Interpret the audit
 
 The output includes a source observation for each claim and a separate dependency index. A mismatch or an unchecked input flags every member of that source group and their dependents. An input can match and still depend on a suspended or missing premise. The audit digest covers the observations, index and prior history digest using the index encoding. File paths and CLI argument order do not enter the digest.
