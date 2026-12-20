@@ -5,7 +5,10 @@ from pathlib import Path
 import pytest
 
 from aii_evidence.cli import main
+from aii_evidence.compose import compose
 from aii_evidence.graph import build, diff, read
+from aii_evidence.overlap import overlap
+from aii_evidence.sources import audit
 
 ROOT = Path(__file__).resolve().parents[1] / "examples"
 DOC = ROOT / "homeward.json"
@@ -53,6 +56,132 @@ def test_parallel_challenges(doc):
     assert out[TARGET]["review"] == [TARGET]
     assert out["edition/figure@1"]["suspended"] == ["new-case"]
     assert out["guide/definition@1"]["status"] == "unflagged"
+
+
+@pytest.mark.parametrize(
+    "restore_premise_first", [False, True], ids=["producer-first", "premise-first"]
+)
+def test_homeward_concurrent_challenges(doc, restore_premise_first):
+    premise = "gnn/observation@1"
+    figure = "edition/figure@1"
+    edition = "edition/homeward-exercise@1"
+    guide = "guide/definition@1"
+    doc = compose([("producer", doc), ("edition", event("homeward-edition"))])["document"]
+    partial = event("homeward-concurrent-partial")
+    restored = event("homeward-concurrent-restored")
+    producer_report, premise_report, _, _, producer_restore = partial
+    premise_restore = restored[-1]
+    producer_case, premise_case = producer_report["case"], premise_report["case"]
+    producer_scope = AFFECTED | {edition}
+    premise_scope = producer_scope | {
+        premise,
+        "reference/evidence@1",
+        "reference/posterior@1",
+        "weak/posterior@1",
+        "comparison/location@1",
+    }
+    scopes = {producer_case: producer_scope, premise_case: premise_scope}
+
+    mixed = partial[:3]
+    confirmed = partial[:4]
+    last = premise_restore
+    if restore_premise_first:
+        partial = [*confirmed, premise_restore]
+        restored = [*partial, producer_restore]
+        last = producer_restore
+    for history, reviewing, suspended in [
+        (mixed, [premise_case], [producer_case]),
+        (confirmed, [], sorted([premise_case, producer_case])),
+        (partial, [], [last["case"]]),
+        (restored, [], []),
+    ]:
+        impact = build(doc, history)["impact"]
+        assert impact.keys() == premise_scope | {guide}
+        for claim, actual in impact.items():
+            review = [case for case in reviewing if claim in scopes[case]]
+            suspension = [case for case in suspended if claim in scopes[case]]
+            assert actual == {
+                "status": "suspended" if suspension else "review" if review else "unflagged",
+                "review": review,
+                "suspended": suspension,
+                "missing": [],
+            }, claim
+
+    report = overlap(doc, edition, guide, events=partial)
+    assert report["status"] == "incomplete"
+    assert report["left"]["impact"]["suspended"] == [last["case"]]
+    assert report["left"]["paths"][TARGET] == [edition, figure, "comparison/surprisal@1", TARGET]
+    assert report["left"]["paths"][premise] == [
+        edition,
+        figure,
+        "comparison/location@1",
+        "reference/posterior@1",
+        premise,
+    ]
+    assert report["right"]["paths"] == {guide: [guide]}
+    replay = copy.deepcopy(doc)
+    replay["claims"].reverse()
+    for row in replay["claims"]:
+        row["requires"].reverse()
+    assert overlap(replay, edition, guide, events=copy.deepcopy(partial)) == report
+
+    # Neither restoration supplies an independent source observation.
+    unchecked = audit(doc, events=restored, prior=partial)
+    assert not unchecked["complete"]
+    assert unchecked["sources"][TARGET]["status"] == "unchecked"
+    assert unchecked["index"]["impact"][edition]["status"] == "review"
+
+
+def test_homeward_edition_requires_its_own_source_observation(doc, tmp_path):
+    edition = "edition/homeward-exercise@1"
+    decision = ROOT / "homeward-edition-decision.json"
+    combined = compose([("producer", doc), ("edition", event("homeward-edition"))])["document"]
+    producer_ids = {row["id"] for row in doc["claims"]}
+    history = {
+        "events": event("homeward-concurrent-restored"),
+        "prior": event("homeward-concurrent-partial"),
+    }
+    # The pinned Homeward verifier reports this conditioning record identity.
+    conditioning_sha256 = "a962d6a8440ab3dfcf252063898d3d4e2e08a59833d4f41750adb11209258b0f"
+    producer_binding = [(TARGET, conditioning_sha256)]
+    edition_binding = [(edition, decision)]
+
+    producer_only = audit(combined, reported=producer_binding, **history)
+    assert not producer_only["complete"]
+    assert all(producer_only["sources"][key]["status"] == "matched" for key in producer_ids)
+    assert producer_only["sources"][edition]["status"] == "unchecked"
+    assert producer_only["index"]["impact"][edition]["review"] == [edition]
+    claims = producer_only["index"]["claims"]
+    assert claims[edition]["source"] == decision.relative_to(ROOT.parent).as_posix()
+    for field in ("source", "sha256"):
+        assert claims[edition][field] != claims[TARGET][field]
+
+    edition_only = audit(combined, files=edition_binding, **history)
+    assert not edition_only["complete"]
+    assert all(edition_only["sources"][key]["status"] == "unchecked" for key in producer_ids)
+    assert edition_only["sources"][edition]["status"] == "matched"
+    assert edition_only["index"]["impact"][edition]["status"] == "review"
+
+    both = audit(combined, reported=producer_binding, files=edition_binding, **history)
+    assert both["complete"]
+
+    compared = audit(
+        combined, reported=producer_binding, files=edition_binding, baseline=doc, **history
+    )
+    assert not compared["complete"]
+    assert all(source["status"] == "matched" for source in compared["sources"].values())
+    assert compared["comparison"]["edited"] == [edition]
+    assert compared["comparison"]["before"] == []
+    assert compared["comparison"]["after"] == [edition]
+    assert compared["index"]["changed"] == [edition]
+
+    drifted = tmp_path / decision.name
+    drifted.write_bytes(decision.read_bytes() + b"\n")
+    drift = audit(combined, reported=producer_binding, files=[(edition, drifted)], **history)
+    assert not drift["complete"]
+    assert drift["sources"][edition]["status"] == "mismatch"
+    impact = drift["index"]["impact"]
+    assert {key for key, row in impact.items() if row["status"] != "unflagged"} == {edition}
 
 
 def test_missing_propagates(doc):
