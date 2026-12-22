@@ -176,3 +176,12 @@ def test_ordered_pairs_and_challenged_claims():
     result = compare(DOC, profile(), profile(), RAW, RAW, events=[event])
     assert result["status"] == "review"
     assert result["left"]["impact"]["review"] == ["comparison"]
+
+
+def test_compare_refuses_profiles_for_different_claims():
+    other = {**RECORD, "id": "model/other@1"}
+    doc = {"schema": "aii-evidence/v1", "claims": [RECORD, other]}
+    left = profile()
+    right = {**profile(), "claim": other["id"], "claim_sha256": digest(other)}
+    with pytest.raises(ValueError, match="same claim"):
+        compare(doc, left, right, RAW, RAW)
