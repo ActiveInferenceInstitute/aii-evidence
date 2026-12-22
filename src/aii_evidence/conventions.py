@@ -98,6 +98,7 @@ def compare(doc, left, right, left_source: bytes, right_source: bytes, *, events
     index = build(doc, events)
     left_keys, a = _validated(index, left, left_source)
     right_keys, b = _validated(index, right, right_source)
+    require(left["claim"] == right["claim"], "expected profiles for the same claim")
     matched, conflicts, missing = [], [], []
     for k in sorted(left_keys | right_keys):
         if a.get(k) is None or b.get(k) is None:
