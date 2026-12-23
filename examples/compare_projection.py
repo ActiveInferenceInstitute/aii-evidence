@@ -33,10 +33,8 @@ def profile(term, producer, variant, record):
         names.extend(["prediction", "channel"])
         fields["preference"] = [digest(trial["preference"])] * 2
     if term == "GFE":
-        names.append("candidate")
+        names.extend(["candidate", "policy_weights", "policy_prior"])
         fields["divergence"] = "candidate_to_prediction"
-        for name in ("policy_weights", "policy_prior"):
-            fields[name] = [digest(["1"])] * 2
     for name in names:
         fields[name] = [digest(trial[side][name]) for side in fields["gap_order"]]
     return {
@@ -59,7 +57,7 @@ def main(path, directory):
     raw = path.read_bytes()
     require(hashlib.sha256(raw).hexdigest() == SOURCE, "unexpected projection bytes")
     producer = read(path)
-    directory.mkdir()
+    directory.mkdir(parents=True, exist_ok=True)
     for term, identifier in (("VFE", VFE), ("EFE", EFE), ("GFE", GFE)):
         require(producer["objectives"][term]["term_id"] == identifier, "unexpected term")
         record = {
@@ -89,4 +87,6 @@ def main(path, directory):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        raise SystemExit("usage: compare_projection.py PROJECTION_JSON OUTPUT_DIR")
     main(Path(sys.argv[1]), Path(sys.argv[2]))
