@@ -102,6 +102,8 @@ def materialize(report, replay):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        raise SystemExit("usage: build_homeward.py SOURCE_A_JSON SOURCE_B_JSON")
     a, b = map(Path, sys.argv[1:])
     doc = materialize(read(a), read(b))
     print(json.dumps(doc, indent=2, sort_keys=True))
