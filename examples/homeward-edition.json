@@ -1,0 +1,15 @@
+{
+  "claims": [
+    {
+      "cites": [],
+      "id": "edition/homeward-exercise@1",
+      "requires": [
+        "edition/figure@1"
+      ],
+      "sha256": "a962d6a8440ab3dfcf252063898d3d4e2e08a59833d4f41750adb11209258b0f",
+      "source": "https://github.com/ActiveInferenceInstitute/aii-config/blob/ddd4deff759261422808647a03f7a43c109ec025/examples/homeward.json",
+      "statement": "Include the Homeward figure."
+    }
+  ],
+  "schema": "aii-evidence/v1"
+}
