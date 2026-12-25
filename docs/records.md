@@ -106,7 +106,7 @@ The output includes a source observation for each claim and a separate dependenc
 | --- | --- |
 | 0 | Every observation matches, every claim is unflagged and any supplied baseline agrees. |
 | 1 | The report is valid and incomplete. Inspect source status, the dependency index and any edition comparison. |
-| 2 | The document, review history, binding or file is invalid. There is no audit report. |
+| 2 | The document, review history, binding or file is invalid, including malformed or deeply nested JSON. There is no audit report. |
 
 A reported digest is an assertion by the caller. Copying a digest from the claim provides no independent evidence. A passing audit cannot certify a proof, reviewer identity, source authority or release. Without an earlier trusted history the tool cannot detect removal of earlier decisions. With one, it rejects changes to previously recorded events, including a rewritten explanation. For revised claims preserve the earlier edition and record the relationship separately.
 

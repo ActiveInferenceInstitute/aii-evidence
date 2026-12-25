@@ -20,7 +20,10 @@ def read(path: Path):
     def invalid(x):
         raise ValueError(f"invalid number {x}")
 
-    return json.loads(path.read_bytes(), object_pairs_hook=distinct, parse_constant=invalid)
+    try:
+        return json.loads(path.read_bytes(), object_pairs_hook=distinct, parse_constant=invalid)
+    except RecursionError as error:
+        raise ValueError("input nesting is too deep") from error
 
 
 def digest(data) -> str:

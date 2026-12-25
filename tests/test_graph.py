@@ -258,6 +258,15 @@ def test_compare_editions(doc):
     assert build(new)["impact"]["edition/figure@1"]["status"] == "missing"
 
 
+def test_deeply_nested_input_is_a_reader_error(tmp_path, capsys):
+    path = tmp_path / "deep.json"
+    path.write_text("[" * 100_000 + "]" * 100_000)
+    assert main(["index", str(path)]) == 2
+    captured = capsys.readouterr()
+    assert not captured.out
+    assert captured.err.startswith("aii-evidence: ")
+
+
 def test_command(capsys, tmp_path):
     assert main(["index", str(DOC), "--changed", TARGET]) == 0
     data = json.loads(capsys.readouterr().out)

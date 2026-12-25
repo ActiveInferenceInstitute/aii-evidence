@@ -109,6 +109,6 @@ def main(argv=None):
         if args.command == "overlap":
             return int(result["status"] == "incomplete")
         return 1 if args.command == "audit" and not result["complete"] else 0
-    except (ValueError, OSError, TypeError) as exc:
-        print(f"aii-evidence: {exc}", file=sys.stderr)
+    except (ValueError, OSError, TypeError, RecursionError, MemoryError) as exc:
+        print(f"aii-evidence: {exc or type(exc).__name__}", file=sys.stderr)
         return 2
