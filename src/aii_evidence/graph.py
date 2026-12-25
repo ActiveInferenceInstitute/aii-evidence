@@ -6,6 +6,8 @@ import re
 from graphlib import TopologicalSorter
 from pathlib import Path
 
+MAX_INPUT_BYTES = 16 * 1024 * 1024
+
 
 def distinct(pairs):
     out = {}
@@ -20,8 +22,12 @@ def read(path: Path):
     def invalid(x):
         raise ValueError(f"invalid number {x}")
 
+    with Path(path).open("rb") as stream:
+        raw = stream.read(MAX_INPUT_BYTES + 1)
+    if len(raw) > MAX_INPUT_BYTES:
+        raise ValueError(f"input exceeds {MAX_INPUT_BYTES} bytes")
     try:
-        return json.loads(path.read_bytes(), object_pairs_hook=distinct, parse_constant=invalid)
+        return json.loads(raw, object_pairs_hook=distinct, parse_constant=invalid)
     except RecursionError as error:
         raise ValueError("input nesting is too deep") from error
 
