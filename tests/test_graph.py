@@ -6,7 +6,7 @@ import pytest
 
 from aii_evidence.cli import main
 from aii_evidence.compose import compose
-from aii_evidence.graph import build, diff, read
+from aii_evidence.graph import MAX_INPUT_BYTES, build, diff, read
 from aii_evidence.overlap import overlap
 from aii_evidence.sources import audit
 
@@ -256,6 +256,24 @@ def test_compare_editions(doc):
     new["claims"].remove(row)
     assert diff(doc, new)["before"] == sorted(AFFECTED)
     assert build(new)["impact"]["edition/figure@1"]["status"] == "missing"
+
+
+def test_deeply_nested_input_is_a_reader_error(tmp_path, capsys):
+    path = tmp_path / "deep.json"
+    path.write_text("[" * 100_000 + "]" * 100_000)
+    assert main(["index", str(path)]) == 2
+    captured = capsys.readouterr()
+    assert not captured.out
+    assert captured.err.startswith("aii-evidence: ")
+
+
+def test_oversized_input_is_a_reader_error(tmp_path, capsys):
+    path = tmp_path / "large.json"
+    path.write_bytes(b" " * (MAX_INPUT_BYTES + 1))
+    assert main(["index", str(path)]) == 2
+    captured = capsys.readouterr()
+    assert not captured.out
+    assert str(MAX_INPUT_BYTES) in captured.err
 
 
 def test_command(capsys, tmp_path):

@@ -11,7 +11,7 @@ The [sample records](../examples/homeward.json) show the complete input format. 
 | requires | IDs of necessary premises or results |
 | cites | Other references that provide context |
 
-The index reads data without calling a network service or running a supplied command. Validate source digests with the producer. The index checks their shape and builds a new digest of its own contents. It cannot authenticate a writer or a file from its name.
+The index reads data without calling a network service or running a supplied command. Each JSON input is capped at 16 MiB (16,777,216 bytes); the reader refuses a larger file before parsing it and exits 2. Validate source digests with the producer. The index checks their shape and builds a new digest of its own contents. It cannot authenticate a writer or a file from its name.
 
 The [energy example](energy.md) shows why the same implementation file
 can support several claims. A source mismatch affects every claim sharing
@@ -106,7 +106,7 @@ The output includes a source observation for each claim and a separate dependenc
 | --- | --- |
 | 0 | Every observation matches, every claim is unflagged and any supplied baseline agrees. |
 | 1 | The report is valid and incomplete. Inspect source status, the dependency index and any edition comparison. |
-| 2 | The document, review history, binding or file is invalid. There is no audit report. |
+| 2 | The document, review history, binding or file is invalid, including malformed, deeply nested or oversized JSON. There is no audit report. |
 
 A reported digest is an assertion by the caller. Copying a digest from the claim provides no independent evidence. A passing audit cannot certify a proof, reviewer identity, source authority or release. Without an earlier trusted history the tool cannot detect removal of earlier decisions. With one, it rejects changes to previously recorded events, including a rewritten explanation. For revised claims preserve the earlier edition and record the relationship separately.
 
